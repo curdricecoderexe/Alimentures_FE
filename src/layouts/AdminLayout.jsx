@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Package, ShoppingBag, Users, BarChart3, Star, MessageSquare,
   Image as ImageIcon, Share2, Leaf, Cookie, Tag, MapPin, Boxes, Palette, Layers,
-  BookOpen, Contact, Mail, Newspaper, Gift, Info,
+  BookOpen, Contact, Mail, Newspaper, Gift, Info, ShieldHalf,
 } from 'lucide-react';
 import OpsShell from '../components/admin/OpsShell';
 import SEO from '../components/SEO';
@@ -14,6 +14,7 @@ export default function AdminLayout() {
         { path: '/admin', label: 'Dashboard', icon: LayoutDashboard },
         { path: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
         { path: '/admin/cookies-analytics', label: 'Cookies & Events', icon: Cookie },
+        { path: '/admin/blue-team', label: 'Blue Team', icon: ShieldHalf },
       ]
     },
     {

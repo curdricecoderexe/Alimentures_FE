@@ -112,6 +112,7 @@ const AdminCatalogue = LoadableOps(lazy(() => import('./pages/admin/Catalogue'))
 const AdminLeads = LoadableOps(lazy(() => import('./pages/admin/Leads')));
 const AdminSubscribers = LoadableOps(lazy(() => import('./pages/admin/Subscribers')));
 const AdminSocialLinks = LoadableOps(lazy(() => import('./pages/admin/SocialLinks')));
+const AdminSecurity = LoadableOps(lazy(() => import('./pages/admin/Security')));
 
 export const router = createBrowserRouter([
   { path: '*', element: <NotFound />, errorElement: <RouteError /> },
@@ -212,6 +213,7 @@ export const router = createBrowserRouter([
       { path: 'coupon-codes', element: <AdminCouponCodes /> },
       { path: 'pincode-delivery', element: <AdminPincodeDelivery /> },
       { path: 'shipping-boxes', element: <AdminShippingBoxes /> },
+      { path: 'blue-team', element: <AdminSecurity /> },
     ],
   },
 ]);
