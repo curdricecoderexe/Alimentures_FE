@@ -5,6 +5,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import AppSkeleton from './components/skeletons/AppSkeleton';
 import OpsPageSkeleton from './components/skeletons/OpsPageSkeleton';
 import { reportClientError } from './lib/reportError';
+import { OPS_LOGIN_PATH } from './lib/opsPaths';
 
 // Shown when a route throws (render error, lazy-chunk load failure, etc.)
 function RouteError() {
@@ -119,6 +120,12 @@ export const router = createBrowserRouter([
     element: <Login />,
     errorElement: <RouteError />,
   },
+  // Admin/staff console sign-in — deliberately unadvertised (lib/opsPaths.js).
+  {
+    path: OPS_LOGIN_PATH,
+    element: <Login portal="ops" />,
+    errorElement: <RouteError />,
+  },
   {
     path: "/register",
     element: <Register />,
@@ -167,7 +174,7 @@ export const router = createBrowserRouter([
   // Staff Routes
   {
     path: "/staff",
-    element: <ProtectedRoute allowedRoles={['staff']}><StaffLayout /></ProtectedRoute>,
+    element: <ProtectedRoute stealth allowedRoles={['staff']}><StaffLayout /></ProtectedRoute>,
     errorElement: <RouteError />,
     children: [
       { index: true, element: <StaffDashboard /> },
@@ -180,7 +187,7 @@ export const router = createBrowserRouter([
   // Admin Routes
   {
     path: "/admin",
-    element: <ProtectedRoute allowedRoles={['admin']}><AdminLayout /></ProtectedRoute>,
+    element: <ProtectedRoute stealth allowedRoles={['admin']}><AdminLayout /></ProtectedRoute>,
     errorElement: <RouteError />,
     children: [
       { index: true, element: <AdminDashboard /> },

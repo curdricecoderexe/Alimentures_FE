@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
 import { resetForLogout, resetForExpiredSession, SESSION_RESET_EVENT } from './siteStorage';
+import { loginPathFor } from './opsPaths';
 
 let isRedirecting = false;
 
@@ -95,10 +96,12 @@ export const logout = async ({ redirect = true } = {}) => {
       });
     } catch { /* best effort — clear local state regardless */ }
   }
+  // Admin/staff go back to the console sign-in, customers to the storefront one.
+  const loginPath = loginPathFor(localStorage.getItem('role'));
   // Everything personal goes, cart included, so the next person starts clean.
   resetForLogout();
   memoryCache.clear();
-  if (redirect) window.location.href = '/login';
+  if (redirect) window.location.href = loginPath;
 };
 
 export const authenticatedFetch = async (url, options = {}) => {
@@ -120,9 +123,10 @@ export const authenticatedFetch = async (url, options = {}) => {
         toast.error('Session expired. Please login again.');
         // Keeps consent/theme/remembered email and the cart (a bare
         // localStorage.clear() wiped them — and emptied carts mid-checkout).
+        const loginPath = loginPathFor(localStorage.getItem('role'));
         resetForExpiredSession();
         memoryCache.clear();
-        window.location.href = '/login';
+        window.location.href = loginPath;
       }
       return null;
     }

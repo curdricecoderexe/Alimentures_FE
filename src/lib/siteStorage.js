@@ -21,7 +21,7 @@
 export const STORAGE_VERSION = '2026-11-26';
 const VERSION_KEY = 'alim_storage_version';
 
-const ALWAYS_KEEP = new Set(['theme', 'rememberEmail', VERSION_KEY]);
+const ALWAYS_KEEP = new Set(['theme', 'rememberEmail', 'rememberOpsEmail', VERSION_KEY]);
 const isAlwaysKept = (key) => ALWAYS_KEEP.has(key)
   || key.startsWith('__alim_')
   || key.startsWith('welcomeOfferShown_'); // the welcome offer is announced once per account

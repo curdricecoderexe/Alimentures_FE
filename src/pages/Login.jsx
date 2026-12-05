@@ -12,15 +12,26 @@ import SEO from '../components/SEO';
 import { SESSION_MARKER } from '../lib/api';
 import { resetForLogin } from '../lib/siteStorage';
 
-export default function Login() {
+/**
+ * portal="store" (default): the storefront /login — customers only, password + emailed OTP.
+ * portal="ops": the hidden admin/staff console sign-in (see lib/opsPaths.js) —
+ *   password only; the server returns the session directly, no OTP step.
+ * The backend enforces the split; each door rejects the other's accounts.
+ */
+export default function Login({ portal = 'store' }) {
   const navigate = useNavigate();
   const location = useLocation();
   const still = useReducedMotion();
+  const ops = portal === 'ops';
+  const loginUrl = `${API_BASE}/users${ops ? '/ops' : ''}/login`;
+  // Separate remembered email per door, so a shared device never pre-fills an
+  // admin address on the customer sign-in.
+  const rememberKey = ops ? 'rememberOpsEmail' : 'rememberEmail';
 
-  const [email, setEmail] = useState(() => location.state?.email || localStorage.getItem('rememberEmail') || '');
+  const [email, setEmail] = useState(() => location.state?.email || localStorage.getItem(rememberKey) || '');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
-  const [remember, setRemember] = useState(() => !!localStorage.getItem('rememberEmail'));
+  const [remember, setRemember] = useState(() => !!localStorage.getItem(rememberKey));
   const [loading, setLoading] = useState(false);
 
   // Two-step login: password first, then an OTP mailed to the account.
@@ -34,8 +45,8 @@ export default function Login() {
     // device (old coupon, addresses, PIN, wishlist copy, caches…). The guest
     // cart is kept so signing in at checkout doesn't empty it.
     resetForLogin();
-    if (remember) localStorage.setItem('rememberEmail', email);
-    else localStorage.removeItem('rememberEmail');
+    if (remember) localStorage.setItem(rememberKey, email);
+    else localStorage.removeItem(rememberKey);
     // The session itself is an httpOnly cookie set by the server; scripts never
     // see the tokens. 'token' is only a non-secret "signed in" marker the UI reads.
     localStorage.setItem('token', SESSION_MARKER);
@@ -59,7 +70,8 @@ export default function Login() {
         });
       }
     }
-    const from = location.state?.from || (role === 'admin' ? '/admin' : role === 'staff' ? '/staff' : '/');
+    const home = role === 'admin' ? '/admin' : role === 'staff' ? '/staff' : '/';
+    const from = location.state?.from || home;
     setTimeout(() => navigate(from, { replace: true }), 900);
   };
 
@@ -70,7 +82,7 @@ export default function Login() {
     toast.loading('Signing you in…', { id: 'login-toast' });
 
     try {
-      const response = await fetch(`${API_BASE}/users/login`, {
+      const response = await fetch(loginUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -105,7 +117,7 @@ export default function Login() {
     if (otpTimer.cooldown > 0 || resending) return;
     setResending(true);
     try {
-      const response = await fetch(`${API_BASE}/users/login`, {
+      const response = await fetch(loginUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -134,7 +146,7 @@ export default function Login() {
     toast.loading('Verifying code…', { id: 'login-toast' });
 
     try {
-      const response = await fetch(`${API_BASE}/users/login/verify-otp`, {
+      const response = await fetch(`${loginUrl}/verify-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: otpEmail, otp: code }),
@@ -163,16 +175,18 @@ export default function Login() {
 
   return (
     <AuthScaffold>
-      <SEO title="Sign in" noindex />
+      <SEO title={ops ? 'Console' : 'Sign in'} noindex />
       <div className="rounded-[24px] bg-white p-6 sm:p-8 ring-1 ring-[#E8E1D4] shadow-[0_24px_60px_-36px_rgba(64,28,62,0.35)]">
-        <AuthTabs active="signin" />
+        {!ops && <AuthTabs active="signin" />}
 
         {step === 'password' ? (
           <>
             <h1 className="text-[26px] sm:text-[28px] font-semibold leading-tight tracking-[-0.01em] text-ink">
-              Welcome back
+              {ops ? 'Console sign-in' : 'Welcome back'}
             </h1>
-            <p className="text-ink-soft text-[13.5px] mt-2 font-medium">Sign in to continue to your Alimenture account.</p>
+            <p className="text-ink-soft text-[13.5px] mt-2 font-medium">
+              {ops ? 'Restricted area. Authorised team members only.' : 'Sign in to continue to your Alimenture account.'}
+            </p>
           </>
         ) : (
           <div className="text-center">
@@ -316,12 +330,14 @@ export default function Login() {
           </form>
         )}
 
-        <p className="text-center text-[12px] text-ink-muted mt-7">
-          New to Alimenture?{' '}
-          <Link to="/register" className="font-semibold text-mulberry hover:opacity-70 transition-opacity">
-            Create an account
-          </Link>
-        </p>
+        {!ops && (
+          <p className="text-center text-[12px] text-ink-muted mt-7">
+            New to Alimenture?{' '}
+            <Link to="/register" className="font-semibold text-mulberry hover:opacity-70 transition-opacity">
+              Create an account
+            </Link>
+          </p>
+        )}
       </div>
     </AuthScaffold>
   );
