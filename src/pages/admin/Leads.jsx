@@ -36,8 +36,8 @@ const formatMobile = (m) => `+91 ${m.slice(0, 5)} ${m.slice(5)}`;
 
 function toCsv(rows) {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  return ['Name,Mobile,Document,File,Requested at',
-    ...rows.map((r) => [r.name, `+91 ${r.mobile}`, docLabel(r.document), r.catalogueFile || 'Requested (no PDF yet)', formatDate(r.createdAt)].map(esc).join(','))].join('\n');
+  return ['Name,Mobile,Document,File,Source,Requested at',
+    ...rows.map((r) => [r.name, `+91 ${r.mobile}`, docLabel(r.document), r.catalogueFile || 'Requested (no PDF yet)', r.source === 'whatsapp' ? 'WhatsApp' : 'Website', formatDate(r.createdAt)].map(esc).join(','))].join('\n');
 }
 
 function Stat({ icon: Icon, label, value, tint }) {
@@ -148,7 +148,7 @@ export default function AdminLeads() {
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">Leads</h1>
             <p className="text-xs sm:text-sm text-gray-400 font-medium mt-0.5">
-              Visitors who downloaded the catalogue or the FSSAI certificate from the homepage.
+              Visitors who downloaded the catalogue or the FSSAI certificate from the homepage or on WhatsApp.
             </p>
           </div>
         </div>
@@ -229,6 +229,11 @@ export default function AdminLeads() {
                       {l.name.slice(0, 1).toUpperCase()}
                     </span>
                     <p className="font-bold text-sm text-gray-900 truncate">{l.name}</p>
+                    {l.source === 'whatsapp' && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-bold uppercase tracking-wider shrink-0" title="Requested on WhatsApp">
+                        <MessageCircle className="w-3 h-3" /> WhatsApp
+                      </span>
+                    )}
                   </div>
                   <a href={`tel:+91${l.mobile}`} className="text-sm font-semibold text-gray-700 hover:text-[#B0128F] md:pl-0 pl-12">{formatMobile(l.mobile)}</a>
                   <p className="text-[12px] text-gray-500 truncate md:pl-0 pl-12 flex items-center gap-1.5" title={l.catalogueFile || ''}>

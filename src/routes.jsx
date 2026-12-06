@@ -113,6 +113,7 @@ const AdminLeads = LoadableOps(lazy(() => import('./pages/admin/Leads')));
 const AdminSubscribers = LoadableOps(lazy(() => import('./pages/admin/Subscribers')));
 const AdminSocialLinks = LoadableOps(lazy(() => import('./pages/admin/SocialLinks')));
 const AdminSecurity = LoadableOps(lazy(() => import('./pages/admin/Security')));
+const AdminWhatsApp = LoadableOps(lazy(() => import('./pages/admin/WhatsApp')));
 
 export const router = createBrowserRouter([
   { path: '*', element: <NotFound />, errorElement: <RouteError /> },
@@ -206,6 +207,7 @@ export const router = createBrowserRouter([
       { path: "analytics", element: <AdminAnalytics /> },
       { path: "reviews", element: <AdminReviews /> },
       { path: "chats", element: <AdminChats /> },
+      { path: "whatsapp", element: <AdminWhatsApp /> },
       { path: "hero-slides", element: <AdminHeroSlides /> },
       { path: "appearance", element: <AdminAppearance /> },
       { path: "social-links", element: <AdminSocialLinks /> },

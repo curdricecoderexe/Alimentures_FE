@@ -31,11 +31,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../components/ui/select';
-import { Eye, Search, Filter, Calendar, Package, ChevronRight, Download, FileSpreadsheet, FileText, MapPin, Check, Trash2 } from 'lucide-react';
+import { Eye, Search, Filter, Calendar, Package, ChevronRight, Download, FileSpreadsheet, FileText, MapPin, Check, Trash2, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { authenticatedFetch } from '../../lib/api';
 import ShiprocketPanel from '../../components/ShiprocketPanel';
 import CustomerContact from '../../components/admin/CustomerContact';
+
+/** Orders placed through the WhatsApp bot (source: 'whatsapp'). */
+function WaBadge({ order }) {
+  if (order?.source !== 'whatsapp') return null;
+  return (
+    <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[9px] font-bold uppercase tracking-wider align-middle" title="Ordered on WhatsApp">
+      <MessageCircle className="h-2.5 w-2.5" /> WhatsApp
+    </span>
+  );
+}
 import { cityLine, fullAddress } from '../../lib/customerInfo';
 import PaymentResolvePanel, { PaymentRecord } from '../../components/admin/PaymentResolvePanel';
 import { isUnpaidOrder } from '../../lib/orderPayment';
@@ -193,6 +203,7 @@ export default function AdminOrders() {
     if (format === 'excel' || format === 'csv') {
       const exportData = orders.map(o => ({
         OrderID: o.id,
+        Channel: o.source === 'whatsapp' ? 'WhatsApp' : 'Website',
         Customer: o.customerInfo?.name,
         Phone: o.customerInfo?.phone || '',
         Email: o.customerInfo?.email,
@@ -372,7 +383,7 @@ export default function AdminOrders() {
                 <div className="flex items-start justify-between gap-3">
                   <input type="checkbox" aria-label={`Select order ${order.id}`} className="mt-1 h-4 w-4 accent-black shrink-0" checked={selectedIds.has(order.id)} onChange={() => toggleSelected(order.id)} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-gray-900 leading-tight truncate">{order.customerInfo?.name || order.customer || 'Unknown'}</p>
+                    <p className="text-sm font-bold text-gray-900 leading-tight truncate">{order.customerInfo?.name || order.customer || 'Unknown'}<WaBadge order={order} /></p>
                     {(order.customerInfo?.phone || order.customerInfo?.city) && (
                       <p className="text-[11px] font-medium text-gray-500 mt-0.5 truncate">
                         {[order.customerInfo?.phone, cityLine(order.customerInfo)].filter(Boolean).join(' · ')}
@@ -446,7 +457,7 @@ export default function AdminOrders() {
                       </TableCell>
                       <TableCell className="py-6 pl-2">
                         <div>
-                          <p className="text-base font-bold text-gray-900 leading-tight">{order.customerInfo?.name || order.customer || 'Unknown'}</p>
+                          <p className="text-base font-bold text-gray-900 leading-tight">{order.customerInfo?.name || order.customer || 'Unknown'}<WaBadge order={order} /></p>
                           {order.customerInfo?.phone && <p className="text-xs font-semibold text-gray-600 mt-1">{order.customerInfo.phone}</p>}
                           {order.customerInfo?.address && (
                             <p className="text-[11px] font-medium text-gray-500 mt-0.5 max-w-[260px] truncate" title={fullAddress(order.customerInfo)}>
@@ -545,7 +556,7 @@ export default function AdminOrders() {
                 <div className="grid grid-cols-2 gap-4 sm:gap-6 relative z-10">
                   <div className="space-y-1 min-w-0">
                     <Label className="text-[10px] font-bold uppercase text-gray-500 dark:text-gray-400 tracking-wider">Recipient</Label>
-                    <p className="text-base sm:text-xl font-bold text-gray-900 dark:text-gray-100 truncate">{selectedOrder.customerInfo?.name || selectedOrder.customer || 'Unknown'}</p>
+                    <p className="text-base sm:text-xl font-bold text-gray-900 dark:text-gray-100 truncate">{selectedOrder.customerInfo?.name || selectedOrder.customer || 'Unknown'}<WaBadge order={selectedOrder} /></p>
                   </div>
                   <div className="text-right space-y-1 min-w-0">
                     <Label className="text-[10px] font-bold uppercase text-gray-500 dark:text-gray-400 tracking-wider">Tracking ID</Label>

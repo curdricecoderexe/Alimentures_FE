@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Package, ShoppingBag, Users, BarChart3, Star, MessageSquare,
   Image as ImageIcon, Share2, Leaf, Cookie, Tag, MapPin, Boxes, Palette, Layers,
-  BookOpen, Contact, Mail, Newspaper, Gift, Info, ShieldHalf,
+  BookOpen, Contact, Mail, Newspaper, Gift, Info, ShieldHalf, MessageCircle,
 } from 'lucide-react';
 import OpsShell from '../components/admin/OpsShell';
 import SEO from '../components/SEO';
@@ -39,6 +39,7 @@ export default function AdminLayout() {
         { path: '/admin/subscribers', label: 'Subscribers', icon: Mail },
         { path: '/admin/reviews', label: 'Reviews', icon: Star },
         { path: '/admin/chats', label: 'Chats', icon: MessageSquare },
+        { path: '/admin/whatsapp', label: 'WhatsApp', icon: MessageCircle },
         { path: '/admin/about-page', label: 'About Page', icon: Info },
         { path: '/admin/blog', label: 'Journal (Blog)', icon: Newspaper },
         { path: '/admin/hero-slides', label: 'Hero Banners', icon: ImageIcon },
